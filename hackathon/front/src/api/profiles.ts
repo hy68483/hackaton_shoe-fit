@@ -10,6 +10,12 @@ export type FootProfileData = {
   measured_at: string | null
 }
 
+export function getFootProfile(accessToken: string) {
+  return apiRequest<ApiResponse<FootProfileData | null>>('/profiles/foot', {
+    token: accessToken,
+  })
+}
+
 export function applyFootProfile(
   accessToken: string,
   payload: {
@@ -25,5 +31,12 @@ export function applyFootProfile(
     method: 'PUT',
     token: accessToken,
     body: JSON.stringify(payload),
+  })
+}
+
+export function removeFootProfile(accessToken: string) {
+  return apiRequest<ApiResponse<{ deleted: boolean }>>('/profiles/foot', {
+    method: 'DELETE',
+    token: accessToken,
   })
 }

@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
 import runBannerImage from "../../assets/home/run-banner.png";
+import { useHasFootProfile } from "../measurement/useHasFootProfile";
 import { dailyProducts, fitProducts, newProducts, rainProducts } from "./data";
 import { CategoryScroller, HeroBanner, HomeHeader, ProductSection } from "./components";
 
 export function HomePage() {
+  const hasFootProfile = useHasFootProfile();
+
   return (
     <section className="bg-[#FBFAFF] px-4 pb-[104px] pt-[15px]">
       <HomeHeader />
@@ -41,12 +44,15 @@ export function HomePage() {
         className="mt-[29px]"
       />
 
-      <ProductSection
-        title="나를 위한 맞춤 추천"
-        products={fitProducts}
-        compact
-        className="mt-[30px]"
-      />
+      {hasFootProfile && (
+        <ProductSection
+          title="나를 위한 맞춤 추천"
+          products={fitProducts}
+          hasFootProfile
+          compact
+          className="mt-[30px]"
+        />
+      )}
 
       <section className="mt-[30px]">
         <img

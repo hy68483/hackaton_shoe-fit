@@ -7,7 +7,7 @@ import measureProcessingImage from "../../assets/measure/measure-processing.png"
 import measureStartImage from "../../assets/measure/measure-start.png";
 import { getDisplayUserName } from "../auth/utils";
 import { HomeTopButton } from "../shared/layout";
-import { createFootProfileFromMeasurement, createMeasuredFootProfile, getBrandSizeRows, getFootProfileAnalysis, getFootProfileSummary, getSizeChoices, loadFootProfile, saveFootProfile, saveFootProfileToDatabase } from "./profile";
+import { createFootProfileFromMeasurement, createMeasuredFootProfile, getBrandSizeRows, getFootProfileAnalysis, getFootProfileSummary, getSizeChoices, loadFootProfile, saveFootProfile } from "./profile";
 import type { FootProfile } from "./profile";
 import { measurementResultProducts } from "../shop/data";
 import { AUTH_ACCESS_TOKEN_KEY } from "../shared/storage";
@@ -52,12 +52,9 @@ function getImageDimensions(file: File) {
 export function MeasurePage() {
   const navigate = useNavigate();
   const imageInputRef = useRef<HTMLInputElement | null>(null);
-  const [footProfile, setFootProfile] = useState<FootProfile | null>(() =>
-    loadFootProfile(),
-  );
-  const [step, setStep] = useState<MeasureStep>(() =>
-    loadFootProfile() ? "profile" : "start",
-  );
+  const [footProfile, setFootProfile] = useState<FootProfile | null>(null);
+  const [step, setStep] = useState<MeasureStep>("start");
+  const [isProfileLoading, setIsProfileLoading] = useState(true);
   const [paperChecks, setPaperChecks] = useState([false, false, false]);
   const [consents, setConsents] = useState([false, false, false, false]);
   const [fitPreference, setFitPreference] = useState("normal");
@@ -68,12 +65,36 @@ export function MeasurePage() {
   const [processingMessage, setProcessingMessage] = useState(
     "잠시만 기다려 주세요",
   );
-  const [measurementSavedByBackend, setMeasurementSavedByBackend] =
-    useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [saveProfileNotice, setSaveProfileNotice] = useState("");
   const isLoggedIn = Boolean(localStorage.getItem(AUTH_ACCESS_TOKEN_KEY));
   const displayUserName = getDisplayUserName();
+
+  useEffect(() => {
+    let active = true;
+
+    void loadFootProfile()
+      .then((profile) => {
+        if (!active || !profile) return;
+        setFootProfile(profile);
+        setStep("profile");
+      })
+      .catch((error) => {
+        if (!active) return;
+        setMeasurementError(
+          error instanceof Error
+            ? error.message
+            : "발 프로필을 불러오지 못했습니다.",
+        );
+      })
+      .finally(() => {
+        if (active) setIsProfileLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (step === "login" && isLoggedIn) {
@@ -214,9 +235,7 @@ export function MeasurePage() {
       }
 
       const profile = createFootProfileFromMeasurement(result.data.result);
-      saveFootProfile(profile);
       setFootProfile(profile);
-      setMeasurementSavedByBackend(true);
       setStep("fit");
     } catch (error) {
       setMeasurementError(
@@ -232,21 +251,9 @@ export function MeasurePage() {
     }
   }
 
-  async function completeMeasurement() {
+  function completeMeasurement() {
     const profile = footProfile ?? createMeasuredFootProfile();
-    saveFootProfile(profile);
     setFootProfile(profile);
-    if (!measurementSavedByBackend) {
-      try {
-        await saveFootProfileToDatabase(profile);
-      } catch (error) {
-        setMeasurementError(
-          error instanceof Error
-            ? error.message
-            : "발 프로필을 DB에 저장하지 못했습니다.",
-        );
-      }
-    }
     setStep("result");
   }
 
@@ -256,12 +263,8 @@ export function MeasurePage() {
     setIsSavingProfile(true);
     setSaveProfileNotice("");
     try {
-      saveFootProfile(profile);
-      setFootProfile(profile);
-      if (!measurementSavedByBackend) {
-        await saveFootProfileToDatabase(profile);
-        setMeasurementSavedByBackend(true);
-      }
+      const savedProfile = await saveFootProfile(profile);
+      setFootProfile(savedProfile);
       setSaveProfileNotice("발 프로필을 저장했어요.");
       window.setTimeout(() => navigate("/account/foot-profile"), 500);
     } catch (error) {
@@ -273,6 +276,16 @@ export function MeasurePage() {
     } finally {
       setIsSavingProfile(false);
     }
+  }
+
+  if (isProfileLoading) {
+    return (
+      <MeasureFrame>
+        <div className="flex flex-1 items-center justify-center text-[13px] font-bold text-[#8a8695]">
+          발 프로필을 불러오고 있어요.
+        </div>
+      </MeasureFrame>
+    );
   }
 
   if (step === "login") {
@@ -382,16 +395,7 @@ export function MeasurePage() {
           type="button"
           onClick={() => {
             const profile = createMeasuredFootProfile();
-            saveFootProfile(profile);
             setFootProfile(profile);
-            setMeasurementSavedByBackend(false);
-            void saveFootProfileToDatabase(profile).catch((error) => {
-              setMeasurementError(
-                error instanceof Error
-                  ? error.message
-                  : "데모 결과를 DB에 저장하지 못했습니다.",
-              );
-            });
             setStep("fit");
           }}
           className="mb-8 text-center text-[12px] font-bold text-[#6b5cff]"

@@ -1,4 +1,3 @@
-import { hasFootProfile } from "../measurement/profile";
 import { defaultCartItems, detailProductOverrides, shopProducts } from "./data";
 import type { CartItem, ShopProduct } from "./data";
 import { CART_STORAGE_KEY, WISHLIST_STORAGE_KEY } from "../shared/storage";
@@ -104,8 +103,8 @@ export function isWishlistProduct(productId: string) {
   return loadWishlistIds().includes(productId);
 }
 
-export function getProductBadgeLabel(product: ShopProduct) {
-  if (!product.badge || !hasFootProfile()) {
+export function getProductBadgeLabel(product: ShopProduct, hasFootProfile: boolean) {
+  if (!product.badge || !hasFootProfile) {
     return "";
   }
 

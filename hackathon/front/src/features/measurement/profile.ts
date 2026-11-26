@@ -1,9 +1,10 @@
 import { type MeasurementResultData } from "../../api/measurements";
-import { applyFootProfile } from "../../api/profiles";
-import { AUTH_ACCESS_TOKEN_KEY, FOOT_PROFILE_STORAGE_KEY } from "../shared/storage";
+import { applyFootProfile, getFootProfile, removeFootProfile, type FootProfileData } from "../../api/profiles";
+import { AUTH_ACCESS_TOKEN_KEY } from "../shared/storage";
 
 export type FootProfile = {
   measuredAt: string;
+  measuredAtIso?: string;
   recommendedSizeMm: number;
   footLengthMm: number;
   footWidthMm: number;
@@ -14,20 +15,12 @@ export type FootProfile = {
   fitScore: number;
 };
 
-export function getTodayLabel() {
-  return new Date()
-    .toLocaleDateString("ko-KR", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    })
-    .replace(/\.\s?/g, ".")
-    .replace(/\.$/, "");
-}
-
 export function createMeasuredFootProfile(): FootProfile {
+  const measuredAtIso = new Date().toISOString();
+
   return {
-    measuredAt: getTodayLabel(),
+    measuredAt: formatDateLabel(measuredAtIso),
+    measuredAtIso,
     recommendedSizeMm: 275,
     footLengthMm: 263.5,
     footWidthMm: 102,
@@ -40,30 +33,57 @@ export function createMeasuredFootProfile(): FootProfile {
 }
 
 export function createFootProfileFromMeasurement(result: MeasurementResultData): FootProfile {
-  // 신발 추천 사이즈: 발 실측 길이 기준 5mm 단위 반올림 (예: 269.8mm -> 270mm, 273.8mm -> 275mm)
-  const recommendedSizeMm = Math.round(result.foot_length_mm / 5) * 5;
-  const footSide = result.foot_side === "LEFT" ? "LEFT" : "RIGHT";
-  const footSideLabel = footSide === "LEFT" ? "왼발" : "오른발";
+  return createFootProfile({
+    footLengthMm: result.foot_length_mm,
+    footWidthMm: result.foot_width_mm,
+    footSide: result.foot_side,
+    confidence: result.segmentation_confidence,
+    measuredAt: result.measured_at,
+  });
+}
+
+export function createFootProfileFromApi(data: FootProfileData): FootProfile {
+  return createFootProfile({
+    footLengthMm: data.foot_length_mm,
+    footWidthMm: data.foot_width_mm,
+    footSide: data.foot_side,
+    confidence: data.confidence,
+    measuredAt: data.measured_at ?? new Date().toISOString(),
+  });
+}
+
+function createFootProfile({
+  footLengthMm,
+  footWidthMm,
+  footSide: rawFootSide,
+  confidence,
+  measuredAt,
+}: {
+  footLengthMm: number;
+  footWidthMm: number;
+  footSide?: string | null;
+  confidence: number | null;
+  measuredAt: string;
+}): FootProfile {
+  const footSide = rawFootSide === "LEFT" ? "LEFT" : "RIGHT";
   const footWidthLabel =
-    result.foot_width_mm >= 105
+    footWidthMm >= 105
       ? "넓은 편 E"
-      : result.foot_width_mm >= 95
+      : footWidthMm >= 95
         ? "보통 D"
         : "좁은 편 C";
-  const fitScore = result.segmentation_confidence
-    ? Math.round(result.segmentation_confidence * 100)
-    : 92;
 
   return {
-    measuredAt: formatDateLabel(result.measured_at),
-    recommendedSizeMm,
-    footLengthMm: Number(result.foot_length_mm.toFixed(1)),
-    footWidthMm: Number(result.foot_width_mm.toFixed(1)),
+    measuredAt: formatDateLabel(measuredAt),
+    measuredAtIso: measuredAt,
+    recommendedSizeMm: Math.round(footLengthMm / 5) * 5,
+    footLengthMm: Number(footLengthMm.toFixed(1)),
+    footWidthMm: Number(footWidthMm.toFixed(1)),
     footWidthLabel,
     footSide,
-    footSideLabel,
+    footSideLabel: footSide === "LEFT" ? "왼발" : "오른발",
     instepLabel: "보통",
-    fitScore,
+    fitScore: confidence !== null ? Math.round(confidence * 100) : 92,
   };
 }
 
@@ -78,26 +98,12 @@ export function formatDateLabel(value: string) {
     .replace(/\.$/, "");
 }
 
-export function loadFootProfile() {
-  const rawProfile = localStorage.getItem(FOOT_PROFILE_STORAGE_KEY);
+export async function loadFootProfile() {
+  const accessToken = localStorage.getItem(AUTH_ACCESS_TOKEN_KEY);
+  if (!accessToken) return null;
 
-  if (!rawProfile) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(rawProfile) as FootProfile;
-  } catch {
-    return null;
-  }
-}
-
-export function saveFootProfile(profile: FootProfile) {
-  localStorage.setItem(FOOT_PROFILE_STORAGE_KEY, JSON.stringify(profile));
-}
-
-export function hasFootProfile() {
-  return loadFootProfile() !== null;
+  const response = await getFootProfile(accessToken);
+  return response.data ? createFootProfileFromApi(response.data) : null;
 }
 
 export function getFootWidthMm(profile: FootProfile) {
@@ -116,24 +122,28 @@ export function getFootWidthMm(profile: FootProfile) {
   return 98;
 }
 
-export async function saveFootProfileToDatabase(profile: FootProfile) {
+export async function saveFootProfile(profile: FootProfile) {
   const accessToken = localStorage.getItem(AUTH_ACCESS_TOKEN_KEY);
 
   if (!accessToken) {
-    return;
+    throw new Error("로그인이 필요합니다.");
   }
 
-  await applyFootProfile(accessToken, {
+  const response = await applyFootProfile(accessToken, {
     foot_length_mm: profile.footLengthMm,
     foot_width_mm: getFootWidthMm(profile),
     foot_side: profile.footSide || "RIGHT",
     confidence: profile.fitScore / 100,
-    measured_at: new Date().toISOString(),
+    measured_at: profile.measuredAtIso ?? new Date().toISOString(),
   });
+  return createFootProfileFromApi(response.data);
 }
 
-export function deleteFootProfile() {
-  localStorage.removeItem(FOOT_PROFILE_STORAGE_KEY);
+export async function deleteFootProfile() {
+  const accessToken = localStorage.getItem(AUTH_ACCESS_TOKEN_KEY);
+  if (!accessToken) throw new Error("로그인이 필요합니다.");
+
+  return removeFootProfile(accessToken);
 }
 
 export function getSizeChoices(recommendedSizeMm: number) {

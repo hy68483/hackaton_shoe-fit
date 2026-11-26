@@ -1,11 +1,13 @@
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TopBar } from "../shared/layout";
+import { useHasFootProfile } from "../measurement/useHasFootProfile";
 import { getWishlistProducts } from "./utils";
 import { MiniProductCard } from "./components";
 
 export function WishlistPage() {
   const [products, setProducts] = useState(() => getWishlistProducts());
+  const hasFootProfile = useHasFootProfile();
 
   useEffect(() => {
     setProducts(getWishlistProducts());
@@ -34,7 +36,11 @@ export function WishlistPage() {
       {products.length > 0 ? (
         <div className="mt-3 grid grid-cols-3 gap-x-2.5 gap-y-5">
           {products.map((product) => (
-            <MiniProductCard key={product.id} product={product} />
+            <MiniProductCard
+              key={product.id}
+              product={product}
+              hasFootProfile={hasFootProfile}
+            />
           ))}
         </div>
       ) : (

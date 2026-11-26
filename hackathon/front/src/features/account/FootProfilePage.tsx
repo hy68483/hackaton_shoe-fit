@@ -1,11 +1,85 @@
 import { ChevronLeft, Ruler } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { HomeTopButton } from "../shared/layout";
 import { deleteFootProfile, getBrandSizeRows, getFootProfileAnalysis, getSizeChoices, loadFootProfile } from "../measurement/profile";
+import type { FootProfile } from "../measurement/profile";
 
 export function FootProfilePage() {
   const navigate = useNavigate();
-  const footProfile = loadFootProfile();
+  const [footProfile, setFootProfile] = useState<FootProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setError("");
+
+    void loadFootProfile()
+      .then((profile) => {
+        if (active) setFootProfile(profile);
+      })
+      .catch((loadError) => {
+        if (!active) return;
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "발 프로필을 불러오지 못했습니다.",
+        );
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
+
+  async function handleDelete() {
+    if (isDeleting) return;
+
+    try {
+      setIsDeleting(true);
+      setError("");
+      await deleteFootProfile();
+      navigate("/account");
+    } catch (deleteError) {
+      setError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "발 프로필을 삭제하지 못했습니다.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <section className="flex min-h-[calc(100dvh-44px)] items-center justify-center bg-[#FBFAFF] text-[13px] font-bold text-[#8a8695]">
+        발 프로필을 불러오고 있어요.
+      </section>
+    );
+  }
+
+  if (error && !footProfile) {
+    return (
+      <section className="flex min-h-[calc(100dvh-44px)] flex-col items-center justify-center bg-[#FBFAFF] px-5 text-center">
+        <p className="text-[13px] font-bold text-[#ff5664]">{error}</p>
+        <button
+          type="button"
+          onClick={() => setReloadKey((current) => current + 1)}
+          className="mt-5 rounded-[10px] bg-[#4640DE] px-5 py-3 text-[12px] font-black text-white"
+        >
+          다시 시도
+        </button>
+      </section>
+    );
+  }
 
   if (!footProfile) {
     return (
@@ -169,14 +243,17 @@ export function FootProfilePage() {
 
       <button
         type="button"
-        onClick={() => {
-          deleteFootProfile();
-          navigate("/account");
-        }}
-        className="mt-5 w-full text-center text-[12px] font-black text-[#ff5664]"
+        disabled={isDeleting}
+        onClick={() => void handleDelete()}
+        className="mt-5 w-full text-center text-[12px] font-black text-[#ff5664] disabled:opacity-60"
       >
-        발 프로필 삭제
+        {isDeleting ? "삭제 중..." : "발 프로필 삭제"}
       </button>
+      {error && (
+        <p className="mt-3 text-center text-[11px] font-bold text-[#ff5664]">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

@@ -149,12 +149,14 @@ export function ProductSection({
   title,
   subtitle,
   products,
+  hasFootProfile = false,
   compact = false,
   className = "",
 }: {
   title: string;
   subtitle?: string;
   products: ShopProduct[];
+  hasFootProfile?: boolean;
   compact?: boolean;
   className?: string;
 }) {
@@ -181,7 +183,12 @@ export function ProductSection({
         }
       >
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} compact={compact} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            hasFootProfile={hasFootProfile}
+            compact={compact}
+          />
         ))}
       </div>
     </section>
@@ -190,15 +197,17 @@ export function ProductSection({
 
 export function ProductCard({
   product,
+  hasFootProfile = false,
   compact = false,
 }: {
   product: ShopProduct;
+  hasFootProfile?: boolean;
   compact?: boolean;
 }) {
   const [wishlisted, setWishlisted] = useState(() =>
     isWishlistProduct(product.id),
   );
-  const badgeLabel = getProductBadgeLabel(product);
+  const badgeLabel = getProductBadgeLabel(product, hasFootProfile);
 
   return (
     <article className={compact ? "w-[113px] shrink-0" : "min-w-0"}>
@@ -264,8 +273,14 @@ export function ProductCard({
   );
 }
 
-export function MiniProductCard({ product }: { product: ShopProduct }) {
-  const badgeLabel = getProductBadgeLabel(product);
+export function MiniProductCard({
+  product,
+  hasFootProfile = false,
+}: {
+  product: ShopProduct;
+  hasFootProfile?: boolean;
+}) {
+  const badgeLabel = getProductBadgeLabel(product, hasFootProfile);
 
   return (
     <article className="min-w-0">

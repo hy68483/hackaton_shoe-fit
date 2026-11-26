@@ -1,11 +1,13 @@
 import { ChevronLeft, Heart, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useHasFootProfile } from "../measurement/useHasFootProfile";
 import { catalogProducts, dailyProducts, explorePosts, fitProducts, newProducts, searchableProducts, wishlistProducts } from "./data";
 import { ProductCard } from "./components";
 
 export function ExplorePage() {
   const location = useLocation();
+  const hasFootProfile = useHasFootProfile();
   const [keyword, setKeyword] = useState(
     () => new URLSearchParams(location.search).get("q") ?? "",
   );
@@ -162,6 +164,7 @@ export function ExplorePage() {
                 <ProductCard
                   key={`${product.id}-${product.name}`}
                   product={product}
+                  hasFootProfile={hasFootProfile}
                 />
               ))}
             </div>

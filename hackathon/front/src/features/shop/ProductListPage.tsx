@@ -1,10 +1,13 @@
 import { ChevronLeft, ShoppingCart, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import listBannerImage from "../../assets/shop/list-banner.png";
+import { useHasFootProfile } from "../measurement/useHasFootProfile";
 import { catalogProducts } from "./data";
 import { ProductCard } from "./components";
 
 export function ProductListPage() {
+  const hasFootProfile = useHasFootProfile();
+
   return (
     <section className="px-3 pb-5 pt-1">
       <div className="flex h-11 items-center gap-2">
@@ -68,7 +71,11 @@ export function ProductListPage() {
 
       <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
         {catalogProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            hasFootProfile={hasFootProfile}
+          />
         ))}
       </div>
     </section>
