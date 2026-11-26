@@ -192,10 +192,9 @@ export function FootProfilePage() {
 
       <div className="mt-4 grid grid-cols-3 gap-2 rounded-[12px] bg-white p-3 shadow-sm">
         {sizeChoices.map(({ size, label }) => (
-          <button
+          <div
             key={size}
-            type="button"
-            className={`h-[58px] rounded-[10px] text-[11px] font-black ${
+            className={`flex h-[58px] flex-col items-center justify-center rounded-[10px] text-[11px] font-black ${
               size === footProfile.recommendedSizeMm
                 ? "bg-[#4640DE] text-white"
                 : "bg-[#f0eefb] text-[#6b5cff]"
@@ -203,7 +202,7 @@ export function FootProfilePage() {
           >
             <span className="block text-[15px]">{size} mm</span>
             {label}
-          </button>
+          </div>
         ))}
       </div>
 
@@ -217,15 +216,7 @@ export function FootProfilePage() {
       </div>
 
       <section className="mt-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[14px] font-black">브랜드별 내 사이즈</h2>
-          <button
-            type="button"
-            className="rounded-full bg-[#4640DE] px-3 py-1.5 text-[10px] font-black text-white"
-          >
-            + 브랜드 추가
-          </button>
-        </div>
+        <h2 className="text-[14px] font-black">브랜드별 내 사이즈</h2>
         <div className="mt-3 overflow-hidden rounded-[12px] border border-[#eceaf5] bg-white">
           {brandSizes.map(({ brand, size }, index) => (
             <div

@@ -9,11 +9,13 @@ export function ProductDetailPage() {
   const navigate = useNavigate();
   const { productId } = useParams();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [wishlisted, setWishlisted] = useState(false);
   const baseProduct = shopProducts.find((item) => item.id === productId);
 
   useEffect(() => {
     setSelectedSize(null);
+    setActiveImageIndex(0);
     setWishlisted(productId ? isWishlistProduct(productId) : false);
   }, [productId]);
 
@@ -75,7 +77,7 @@ export function ProductDetailPage() {
 
       <div className="flex h-[190px] items-center justify-center">
         <img
-          src={product.image}
+          src={detailImages[activeImageIndex] ?? product.image}
           alt=""
           className="max-h-full max-w-full object-contain"
         />
@@ -86,8 +88,9 @@ export function ProductDetailPage() {
           <button
             key={`${product.id}-${image}`}
             type="button"
+            onClick={() => setActiveImageIndex(index)}
             className={`flex h-9 w-9 items-center justify-center rounded-[8px] ${
-              index === 0 ? "bg-[#d9d4ff]" : "bg-[#f0eefb]"
+              index === activeImageIndex ? "bg-[#d9d4ff]" : "bg-[#f0eefb]"
             }`}
           >
             <img
@@ -159,15 +162,10 @@ export function ProductDetailPage() {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#d9d4ff] bg-white text-[#4640DE]"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#4640DE] text-[13px] font-black text-white"
         >
-          <ShoppingCart size={20} />
-        </button>
-        <button
-          type="button"
-          className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#4640DE] text-[13px] font-black text-white"
-        >
-          바로 구매하기
+          <ShoppingCart size={18} />
+          장바구니 담기
         </button>
       </div>
     </section>

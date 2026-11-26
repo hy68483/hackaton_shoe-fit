@@ -244,6 +244,7 @@ export function IdentityVerificationPage() {
                 </span>
                 <button
                   type="button"
+                  onClick={requestVerificationCode}
                   className="mt-3 w-full text-center text-[12px] font-bold text-[#4640DE]"
                 >
                   인증번호 재발송
@@ -593,12 +594,8 @@ export function LoginPage() {
           로그인 유지하기
         </label>
 
-        <div className="mt-5 flex items-center justify-center gap-4 text-[12px] font-bold text-[#4f4d5a]">
+        <div className="mt-5 text-center text-[12px] font-bold text-[#4f4d5a]">
           <Link to="/signup">회원가입</Link>
-          <span className="h-3 w-px bg-[#d8d5e6]" />
-          <button type="button">아이디 찾기</button>
-          <span className="h-3 w-px bg-[#d8d5e6]" />
-          <button type="button">비밀번호 찾기</button>
         </div>
 
         <button

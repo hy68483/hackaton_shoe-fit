@@ -17,22 +17,6 @@ export function WishlistPage() {
     <section className="px-3 pb-5 pt-1">
       <TopBar title="Wishlist" />
 
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1 hide-scrollbar">
-        {["전체", "운동화", "스니커즈", "러닝화"].map((item, index) => (
-          <button
-            key={item}
-            type="button"
-            className={`h-8 shrink-0 rounded-full px-4 text-[11px] font-black ${
-              index === 0
-                ? "bg-[#4640DE] text-white"
-                : "bg-[#f0eefb] text-[#777482]"
-            }`}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-
       {products.length > 0 ? (
         <div className="mt-3 grid grid-cols-3 gap-x-2.5 gap-y-5">
           {products.map((product) => (

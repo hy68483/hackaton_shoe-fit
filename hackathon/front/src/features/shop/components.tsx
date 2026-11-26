@@ -116,9 +116,9 @@ export function CategoryScroller() {
   return (
     <div className="hide-scrollbar mt-[54px] flex h-[83px] gap-3 overflow-x-auto pb-1">
       {categories.map((category) => (
-        <button
+        <Link
           key={category.label}
-          type="button"
+          to={`/explore?q=${encodeURIComponent(category.label === "ALL" ? "" : category.label)}`}
           className="flex w-[82px] shrink-0 flex-col items-center gap-2"
         >
           <span
@@ -139,7 +139,7 @@ export function CategoryScroller() {
           <span className="text-[15px] font-semibold text-[#4640DE]">
             {category.label}
           </span>
-        </button>
+        </Link>
       ))}
     </div>
   );
@@ -171,9 +171,9 @@ export function ProductSection({
             </p>
           )}
         </div>
-        <button type="button" className="text-[13px] font-normal text-[#8b8795]">
+        <Link to="/products" className="text-[13px] font-normal text-[#8b8795]">
           더보기
-        </button>
+        </Link>
       </div>
       <div
         className={

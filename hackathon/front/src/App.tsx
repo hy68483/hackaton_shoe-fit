@@ -12,9 +12,6 @@ const FootProfilePage = lazy(() =>
 const RecommendationsPage = lazy(() =>
   import("./features/account/RecommendationsPage").then((module) => ({ default: module.RecommendationsPage })),
 );
-const AdminShell = lazy(() =>
-  import("./features/admin/AdminShell").then((module) => ({ default: module.AdminShell })),
-);
 const IdentityVerificationPage = lazy(() =>
   import("./features/auth/pages").then((module) => ({ default: module.IdentityVerificationPage })),
 );
@@ -69,7 +66,7 @@ export function App() {
         <Route path="/signup/password" element={<SignupPasswordPage />} />
         <Route path="/signup/complete" element={<SignupCompletePage />} />
         <Route path="/signup/options" element={<IdentityVerificationPage />} />
-        <Route path="/admin/*" element={<AdminShell />} />
+        <Route path="/admin/*" element={<Navigate to="/home" replace />} />
         <Route path="/*" element={<RequireAuth><AppShell /></RequireAuth>} />
       </Routes>
     </Suspense>

@@ -45,17 +45,17 @@ export function ProductListPage() {
       <div className="hide-scrollbar mt-3 flex gap-2 overflow-x-auto">
         {["신발 랭킹", "러닝화", "농구화", "운동화", "샌들", "부츠"].map(
           (item, index) => (
-            <button
+            <Link
               key={item}
-              type="button"
-              className={`h-8 shrink-0 rounded-full px-3 text-[10px] font-black ${
+              to={`/explore?q=${encodeURIComponent(item)}`}
+              className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[10px] font-black ${
                 index === 1
                   ? "bg-[#4640DE] text-white"
                   : "bg-[#f4f1ff] text-[#777482]"
               }`}
             >
               {item}
-            </button>
+            </Link>
           ),
         )}
       </div>
@@ -64,9 +64,9 @@ export function ProductListPage() {
         <h1 className="text-[14px] font-black">
           러닝화 검색 결과 <span className="text-[#777482]">110개</span>
         </h1>
-        <button type="button" className="text-[10px] font-bold text-[#8a8695]">
+        <span className="text-[10px] font-bold text-[#8a8695]">
           추천순
-        </button>
+        </span>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">

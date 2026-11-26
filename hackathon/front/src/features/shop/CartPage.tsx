@@ -99,20 +99,6 @@ export function CartPage() {
           </span>
           전체선택
         </button>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="rounded-full bg-[#f0eefb] px-3 py-1 text-[10px] font-black text-[#777482]"
-          >
-            배송지
-          </button>
-          <button
-            type="button"
-            className="rounded-full bg-[#f0eefb] px-3 py-1 text-[10px] font-black text-[#777482]"
-          >
-            쿠폰
-          </button>
-        </div>
       </div>
 
       {visibleItems.length === 0 ? (
@@ -240,14 +226,6 @@ export function CartPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={selectedItems.length === 0}
-            className="mt-4 flex h-[54px] items-center justify-center rounded-[12px] bg-[#4640DE] text-[13px] font-black text-white disabled:bg-[#c7c2f5]"
-          >
-            <span className="font-normal">{formatPrice(totalPrice)}</span>
-            <span className="ml-1">주문하기 / 총 {selectedItems.length}개</span>
-          </button>
         </>
       )}
     </section>

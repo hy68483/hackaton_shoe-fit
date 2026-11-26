@@ -819,15 +819,6 @@ export function MeasurePage() {
             <div className="mt-[14px] inline-flex h-[28px] items-center rounded-full bg-[#4640DE] px-5 text-[10px] font-semibold text-white">
               적합도 {resultProfile.fitScore}%
             </div>
-            <button
-              type="button"
-              className="mx-auto mt-[8px] flex items-center justify-center gap-1 text-[9px] font-normal text-[#8a84d8]"
-            >
-              <span className="flex h-[10px] w-[10px] items-center justify-center rounded-full border border-[#8a84d8] text-[7px]">
-                ?
-              </span>
-              왜 이 사이즈 인가요?
-            </button>
           </header>
 
           <section className="mt-[41px] text-left">
@@ -839,9 +830,8 @@ export function MeasurePage() {
                 const active = size === resultProfile.recommendedSizeMm;
 
                 return (
-                  <button
+                  <div
                     key={size}
-                    type="button"
                     className={`flex flex-col items-center justify-center rounded-full text-center transition-all ${
                       active
                         ? "bg-[#4640DE] text-white"
@@ -854,7 +844,7 @@ export function MeasurePage() {
                     <span className="mt-[8px] text-[9px] font-normal">
                       {label}
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -923,15 +913,6 @@ export function MeasurePage() {
                 </div>
               ))}
             </div>
-            <button
-              type="button"
-              className="mx-auto mt-[22px] flex flex-col items-center text-[10px] font-normal text-[#6b5cff]"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[25px] leading-none shadow-sm shadow-[#4640DE]/10">
-                +
-              </span>
-              브랜드 추가하기
-            </button>
           </section>
 
           <section className="-mx-4 mt-[30px] bg-[#f5f3ff] px-4 py-[18px] text-left">
@@ -939,12 +920,6 @@ export function MeasurePage() {
               <h2 className="text-[12px] font-normal text-[#191821]">
                 추천 상품
               </h2>
-              <button
-                type="button"
-                className="text-[10px] font-normal text-[#8a8695]"
-              >
-                더보기
-              </button>
             </div>
             <div className="hide-scrollbar mt-[14px] flex gap-3 overflow-x-auto">
               {measurementResultProducts.map((product) => (
