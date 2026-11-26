@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthStatusBar, BottomNav } from "./features/shared/layout";
+import { AUTH_ACCESS_TOKEN_KEY } from "./features/shared/storage";
 
 const AccountPage = lazy(() =>
   import("./features/account/AccountPage").then((module) => ({ default: module.AccountPage })),
@@ -69,10 +70,20 @@ export function App() {
         <Route path="/signup/complete" element={<SignupCompletePage />} />
         <Route path="/signup/options" element={<IdentityVerificationPage />} />
         <Route path="/admin/*" element={<AdminShell />} />
-        <Route path="/*" element={<AppShell />} />
+        <Route path="/*" element={<RequireAuth><AppShell /></RequireAuth>} />
       </Routes>
     </Suspense>
   );
+}
+
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+
+  if (!localStorage.getItem(AUTH_ACCESS_TOKEN_KEY)) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+
+  return children;
 }
 
 function RouteFallback() {
